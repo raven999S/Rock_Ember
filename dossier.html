@@ -85,12 +85,21 @@ a { color: var(--acc); text-underline-offset: 3px; }
 .prompt h2 { all: unset; color: var(--acc); font-weight: 600; }
 .prompt .granted { color: var(--dim); font-weight: 400; }
 .pane { min-width: 0; }
-/* Line-art soul tuner tucked into the empty bottom-right of the profile; only where the text column leaves room. */
-.deco { display: none; }
-@media (min-width: 1100px) {
-  .screen.has-deco { position: relative; }
-  .screen.has-deco > .pane { position: relative; z-index: 1; }
+/* Line-art decorations tucked into the empty bottom-right of a window, behind the text. */
+.deco, .sigil { display: none; }
+/* Shown only when the window itself is wide enough (a container query, so the admin preview shows them too). */
+.screen.has-deco { position: relative; container-type: inline-size; }
+.screen.has-deco > .pane { position: relative; z-index: 1; }
+@container (min-width: 680px) {
   .deco { display: block; position: absolute; right: 28px; bottom: 56px; width: 240px; height: auto; pointer-events: none; filter: invert(1); mix-blend-mode: screen; opacity: .4; }
+  /* Edgar's sun sigil: a white-on-transparent drawing used as a mask, so colour, size and opacity are CSS
+     variables set on the window's .screen (the admin edits them there). */
+  .sigil {
+    display: block; position: absolute; right: 20px; bottom: 56px; pointer-events: none;
+    width: var(--sigil-size, 260px); aspect-ratio: 1;
+    background-color: var(--sigil-color, #c8c8c8); opacity: var(--sigil-opacity, .35);
+    -webkit-mask: url(img/edgar_sigil.webp) center / contain no-repeat; mask: url(img/edgar_sigil.webp) center / contain no-repeat;
+  }
 }
 .status { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 16px; padding-top: 8px; border-top: 1px dashed var(--line); font-family: var(--font-mono); font-size: 12.5px; color: var(--dim); }
 .status div::before { content: "-- "; }
@@ -439,7 +448,7 @@ dialog.viewer::backdrop { background: rgb(10 10 10 / .78); }
     <!-- Edgar -->
     <section class="win raised" id="w-edgar" data-title="埃德加.pro">
       <div class="titlebar"><span class="t">埃德加.pro — 角色基本設定</span><span class="lvl">機密</span><div class="ctl"><button class="raised" data-min aria-label="最小化">_</button><button class="raised" data-close aria-label="關閉">×</button></div></div>
-      <div class="screen">
+      <div class="screen has-deco" style="--sigil-color: #c8c8c8; --sigil-size: 260px; --sigil-opacity: 0.35">
       <div class="prompt"><span class="ps">C:\ARCADIA&gt;</span><h2>open edgar.pro</h2></div>
       <div class="pane sunken">
         <div class="profile has-portrait">
@@ -480,6 +489,7 @@ dialog.viewer::backdrop { background: rgb(10 10 10 / .78); }
           <p class="pnote">從歌詞可以了解到光之戰士的本性是個戰鬥狂。</p>
         </div>
       </div>
+      <div class="sigil" aria-hidden="true"></div>
       <div class="status"><div class="sunken">光之戰士 · 冒險者</div><div class="sunken">207 cm</div></div>
     </div></section>
 

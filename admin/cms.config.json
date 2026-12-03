@@ -116,6 +116,37 @@
       "attr": "data-tip-img",
       "label": "氣泡裡的圖片（可不放）",
       "type": "image"
+    },
+    {
+      "selector": "#w-edgar .screen.has-deco",
+      "type": "style",
+      "prop": "--sigil-color",
+      "input": "color",
+      "default": "#c8c8c8",
+      "label": "太陽紋 顏色 / 색상"
+    },
+    {
+      "selector": "#w-edgar .screen.has-deco",
+      "type": "style",
+      "prop": "--sigil-size",
+      "input": "range",
+      "min": 120,
+      "max": 560,
+      "step": 10,
+      "unit": "px",
+      "default": "260px",
+      "label": "太陽紋 大小 / 크기"
+    },
+    {
+      "selector": "#w-edgar .screen.has-deco",
+      "type": "style",
+      "prop": "--sigil-opacity",
+      "input": "range",
+      "min": 0.05,
+      "max": 1,
+      "step": 0.05,
+      "default": "0.35",
+      "label": "太陽紋 透明度 / 투명도"
     }
   ],
   "outline": [
