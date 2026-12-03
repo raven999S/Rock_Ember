@@ -33,6 +33,9 @@
       "attrs": { "class": "tip", "tabindex": "0", "data-tip": "補充說明文字" } }
   ],                                // selector 符合的元素選到時會出現「移除…」；它的屬性用 fields 編輯
                                     // fields 的 "type": "image" 會變成選圖按鈕（例如 data-tip-img）
+                                    // fields 的 "type": "style" 編輯 style 屬性裡的一個 CSS 變數，即時預覽：
+                                    // { "selector": ".hero", "type": "style", "prop": "--accent", "input": "color" | "range" | "text",
+                                    //   "min": 0, "max": 1, "step": 0.05, "unit": "px", "default": "#fff", "label": "顏色" }
 
   "outline": [                      // 左側「頁面結構」；點了會捲過去並解除隱藏
     { "selector": "section[id]", "label": "text:h2", "reveal": ".body" }
