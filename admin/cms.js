@@ -962,6 +962,31 @@ function attrInput(el, name, { multiline } = {}) {
   return inp;
 }
 
+// One CSS custom property in an element's style attribute (e.g. a decoration's colour or size),
+// edited with a colour picker, a slider or a text box; the page updates as it moves.
+function styleField(el, f) {
+  const read = () => el.style.getPropertyValue(f.prop).trim() || String(f.default ?? '');
+  const input = f.input || 'text';
+  const inp = h('input', { type: input, min: f.min, max: f.max, step: f.step });
+  const shown = h('span', { class: 'small muted' }, read());
+  inp.value = input === 'range' ? String(parseFloat(read()) || f.min || 0) : read();
+  const valueOf = () => input === 'range' ? inp.value + (f.unit || '') : inp.value;
+  const withProp = v => { const t = S.doc.createElement('div'); t.setAttribute('style', el.getAttribute('style') || ''); t.style.setProperty(f.prop, v); return t.getAttribute('style'); };
+  let start = null;
+  const begin = () => { if (start === null) start = el.getAttribute('style'); };
+  inp.addEventListener('pointerdown', begin);
+  inp.addEventListener('focus', begin);
+  inp.addEventListener('input', () => { begin(); shown.textContent = valueOf(); setAttr(el, 'style', withProp(valueOf()), undefined, false); });
+  inp.addEventListener('change', () => {
+    const before = start, now = el.getAttribute('style'), id = idOf(el);
+    start = null;
+    if (before === now) return;
+    const target = () => (id && live(id)) || el;
+    push({ undo: () => setAttr(target(), 'style', before, before, false), redo: () => setAttr(target(), 'style', now, now, false) });
+  });
+  return h('label', {}, f.label || f.prop, h('div', { class: 'row' }, inp, shown));
+}
+
 // An attribute that holds an image path (e.g. data-tip-img): pick, preview, remove.
 function imageField(el, f) {
   const v = el.getAttribute(f.attr);
@@ -1083,7 +1108,8 @@ function renderInspector() {
   if (fieldEls.length) {
     const wraps = new Set();
     box.append(h('div', { class: 'card' }, h('h3', {}, '其他設定'),
-      fieldEls.map(([e, f]) => f.type === 'image' ? imageField(e, f) : h('label', {}, f.label || f.attr, attrInput(e, f.attr, { multiline: f.type === 'textarea' }))),
+      fieldEls.map(([e, f]) => f.type === 'image' ? imageField(e, f) : f.type === 'style' ? styleField(e, f)
+        : h('label', {}, f.label || f.attr, attrInput(e, f.attr, { multiline: f.type === 'textarea' }))),
       fieldEls.map(([e]) => {
         const w = S.cfg.wraps.find(x => x.selector && e.matches(x.selector));
         if (!w || wraps.has(e)) return null;
