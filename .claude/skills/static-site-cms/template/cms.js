@@ -24,7 +24,7 @@ const SPLIT_ON_ENTER = new Set(['P', 'LI']);
 
 const DEFAULTS = {
   siteName: '', siteRoot: '../', pages: [], assetsDir: 'img',
-  text: [], locked: [], repeat: [], fields: [], outline: [], inserts: [], create: [], wraps: [],
+  text: [], locked: [], repeat: [], fields: [], outline: [], inserts: [], create: [], wraps: [], inline: [],
   github: { owner: '', repo: '', branch: 'main', dir: '' },
   publish: { default: 'folder' },
   ui: { theme: 'light', accent: '', side: 'right', density: 'comfy', outline: true }
@@ -1019,6 +1019,33 @@ function imageField(el, f) {
       v ? h('button', { class: 'danger', onclick: () => { setAttr(el, f.attr, null); renderInspector(); } }, '移除圖片') : null));
 }
 
+// Put a small picture (e.g. a pixel-art GIF) at the caret, inside the text being edited. The file is
+// uploaded untouched; `sizes` only warns when its dimensions are not one of the expected ones.
+async function insertInline(ins) {
+  const ed = S.editing, sel = S.win.getSelection();
+  if (!ed || !sel.rangeCount || !ed.el.contains(sel.getRangeAt(0).startContainer)) { toast('先在網頁上點進文字，把游標放在要插入的位置。', true); return; }
+  const range = sel.getRangeAt(0).cloneRange();
+  const [file] = await pickImage();
+  if (!file) return;
+  const v = await imgVars(file);
+  if (ins.sizes && !ins.sizes.some(([w, hh]) => String(w) === v.w && String(hh) === v.h)) {
+    toast(`這張圖是 ${v.w}×${v.h}，建議尺寸是 ${ins.sizes.map(x => x.join('×')).join(' 或 ')}（寬×高）。`, true);
+  }
+  const t = S.doc.createElement('template');
+  t.innerHTML = fillTpl(ins.html, v).trim();
+  const node = t.content.firstElementChild;
+  ed.el.focus();
+  range.deleteContents();
+  range.insertNode(node);
+  range.setStartAfter(node);
+  range.collapse(true);
+  sel.removeAllRanges();
+  sel.addRange(range);
+  touchText(ed.el);
+  changed();
+  reposition();
+}
+
 // Wrap the selected words in an element (e.g. a hover note).
 function wrapSelection(w) {
   const sel = S.win.getSelection();
@@ -1076,7 +1103,8 @@ function renderInspector() {
         fmtButton(h('s', {}, 'S'), '刪除線', () => S.doc.execCommand('strikeThrough')),
         fmtButton('🔗', '加上連結', () => { const u = prompt('連結網址'); if (u) S.doc.execCommand('createLink', false, u); }),
         fmtButton('⌫', '清除格式', () => S.doc.execCommand('removeFormat')),
-        S.cfg.wraps.map(w => fmtButton(w.label, w.title || '先選取文字，再按這個', () => wrapSelection(w)))),
+        S.cfg.wraps.map(w => fmtButton(w.label, w.title || '先選取文字，再按這個', () => wrapSelection(w))),
+        S.cfg.inline.map(ins => fmtButton(ins.label, ins.title || '在游標位置插入圖片', () => insertInline(ins)))),
       h('p', { class: 'small muted' }, '直接在網頁上打字就好。'));
     if (id && !isFresh(id) && !S.text.has(id)) {
       const node = S.byId.get(id), l = node.sourceCodeLocation;
