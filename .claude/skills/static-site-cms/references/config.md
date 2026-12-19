@@ -36,6 +36,8 @@
                                     // fields 的 "type": "style" 編輯 style 屬性裡的一個 CSS 變數，即時預覽：
                                     // { "selector": ".hero", "type": "style", "prop": "--accent", "input": "color" | "range" | "text",
                                     //   "min": 0, "max": 1, "step": 0.05, "unit": "px", "default": "#fff", "label": "顏色" }
+                                    // fields 的 "type": "bool" 把布林屬性做成勾選框，例如 { "selector": "details", "attr": "open", "type": "bool", "label": "預設展開" }
+                                    // 編輯模式下 <details> 一律展開以便編輯，收合的會標「（發佈後預設收起）」
 
   "outline": [                      // 左側「頁面結構」；點了會捲過去並解除隱藏
     { "selector": "section[id]", "label": "text:h2", "reveal": ".body" }

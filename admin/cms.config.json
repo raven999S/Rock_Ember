@@ -30,7 +30,8 @@
     ".eq",
     ".icon svg",
     ".tipbox",
-    ".lang"
+    ".lang",
+    ".toggle-ctl"
   ],
   "repeat": [
     {
@@ -52,7 +53,7 @@
     },
     {
       "selector": "details",
-      "label": "摺疊檔案",
+      "label": "摺疊段落",
       "title": "text:summary"
     },
     {
@@ -147,6 +148,12 @@
       "step": 0.05,
       "default": "0.35",
       "label": "太陽紋 透明度 / 투명도"
+    },
+    {
+      "selector": "details",
+      "attr": "open",
+      "type": "bool",
+      "label": "預設展開（發佈後一打開頁面就是展開的）"
     }
   ],
   "outline": [
@@ -204,6 +211,11 @@
       "label": "清單項目",
       "into": "ul, ol",
       "html": "<li>新項目</li>"
+    },
+    {
+      "label": "摺疊段落",
+      "into": ".prose, .pane",
+      "html": "<details class=\"toggle\">\n          <summary>新的段落標題</summary>\n          <p>內容</p>\n        </details>"
     }
   ],
   "create": [
