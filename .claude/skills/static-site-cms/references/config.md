@@ -28,6 +28,11 @@
     { "selector": "img.hero", "attr": "title", "label": "滑鼠提示", "type": "textarea" }
   ],
 
+  "inline": [                       // 文字卡片上的按鈕：在游標位置插入小圖（例如像素 GIF），原檔上傳不壓縮
+    { "label": "👾 像素圖", "html": "<img class=\"pixel\" src=\"{src}\" alt=\"\" width=\"{w}\" height=\"{h}\">",
+      "sizes": [[48, 48], [96, 48]] }                          // sizes：尺寸不符時只提醒、仍會插入
+  ],                                // 網站端記得加 img.pixel { image-rendering: pixelated; } 之類的樣式
+
   "wraps": [                        // 文字卡片上的按鈕：把選取的字包進一個元素（例如滑鼠移上去的補充說明）
     { "label": "💬 補充說明", "name": "補充說明", "selector": ".tip", "tag": "span",
       "attrs": { "class": "tip", "tabindex": "0", "data-tip": "補充說明文字" } }

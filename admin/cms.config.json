@@ -35,6 +35,10 @@
   ],
   "repeat": [
     {
+      "selector": "img.pixel",
+      "label": "像素圖"
+    },
+    {
       "selector": ".win",
       "label": "視窗",
       "title": "attr:data-title",
@@ -268,6 +272,23 @@
         "tabindex": "0",
         "data-tip": "補充說明文字"
       }
+    }
+  ],
+  "inline": [
+    {
+      "label": "👾 像素圖",
+      "title": "把游標放在文字中要插入的位置，再按這個選 GIF（48×48 或 96×48，不壓縮）",
+      "html": "<img class=\"pixel\" src=\"{src}\" alt=\"\" width=\"{w}\" height=\"{h}\">",
+      "sizes": [
+        [
+          48,
+          48
+        ],
+        [
+          96,
+          48
+        ]
+      ]
     }
   ]
 }

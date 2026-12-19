@@ -156,6 +156,8 @@ details.toggle[open] > summary::before { transform: rotate(90deg); }
 details.toggle > summary:hover { background: var(--scr-2); }
 details.toggle > :not(summary) { margin-left: 22px; }
 details.toggle[open] > summary { margin-bottom: 10px; }
+/* Pixel-art stickers in titles and text: drawn size (48×48 or 96×48), never smoothed when scaled. */
+img.pixel { display: inline-block; vertical-align: middle; width: auto; height: auto; max-width: none; margin: 0 2px; image-rendering: pixelated; cursor: default; }
 /* Comics inside the story: pages stacked full width, numbered in the corner; click a page to zoom. */
 .comic { counter-reset: page; display: flex; flex-direction: column; gap: 10px; margin: 4px 0 14px; }
 .comic-page { margin: 0; position: relative; counter-increment: page; }
