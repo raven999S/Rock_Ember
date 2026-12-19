@@ -759,6 +759,8 @@ function makeBoxes() {
     [data-cms-ui="sel"].below b{top:auto;bottom:-24px}
     [data-cms-editing],[data-cms-editing] *{outline:none!important;cursor:text;caret-color:auto;animation-play-state:paused!important}
     html[data-cms-mode="edit"] img[data-cms-id]{cursor:pointer}
+    html[data-cms-mode="edit"] details::details-content{content-visibility:visible;display:block}
+    html[data-cms-mode="edit"] details:not([open])>summary::after{content:"（發佈後預設收起）";margin-left:8px;font:400 11px system-ui,sans-serif;opacity:.6}
   `;
   S.doc.documentElement.appendChild(st);
   boxes = { hover: mk('hover'), sel: mk('sel') };
@@ -962,6 +964,17 @@ function attrInput(el, name, { multiline } = {}) {
   return inp;
 }
 
+// A boolean attribute (e.g. <details open>) as a checkbox. Shows the saved state, not whatever the
+// page's own clicking has done to the live element.
+function boolField(el, f) {
+  const id = idOf(el);
+  const saved = id && !isFresh(id) ? (S.attrs.get(id)?.[f.attr] !== undefined ? S.attrs.get(id)[f.attr] : srcAttr(id, f.attr)) : el.getAttribute(f.attr);
+  const cb = h('input', { type: 'checkbox' });
+  cb.checked = saved !== null;
+  cb.addEventListener('change', () => setAttr(el, f.attr, cb.checked ? '' : null));
+  return h('label', { class: 'check' }, cb, f.label || f.attr);
+}
+
 // One CSS custom property in an element's style attribute (e.g. a decoration's colour or size),
 // edited with a colour picker, a slider or a text box; the page updates as it moves.
 function styleField(el, f) {
@@ -1108,7 +1121,7 @@ function renderInspector() {
   if (fieldEls.length) {
     const wraps = new Set();
     box.append(h('div', { class: 'card' }, h('h3', {}, '其他設定'),
-      fieldEls.map(([e, f]) => f.type === 'image' ? imageField(e, f) : f.type === 'style' ? styleField(e, f)
+      fieldEls.map(([e, f]) => f.type === 'image' ? imageField(e, f) : f.type === 'style' ? styleField(e, f) : f.type === 'bool' ? boolField(e, f)
         : h('label', {}, f.label || f.attr, attrInput(e, f.attr, { multiline: f.type === 'textarea' }))),
       fieldEls.map(([e]) => {
         const w = S.cfg.wraps.find(x => x.selector && e.matches(x.selector));
