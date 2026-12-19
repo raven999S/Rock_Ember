@@ -156,8 +156,6 @@ details.toggle[open] > summary::before { transform: rotate(90deg); }
 details.toggle > summary:hover { background: var(--scr-2); }
 details.toggle > :not(summary) { margin-left: 22px; }
 details.toggle[open] > summary { margin-bottom: 10px; }
-/* Pixel-art stickers in titles and text: drawn size (48×48 or 96×48), never smoothed when scaled. */
-img.pixel { display: inline-block; vertical-align: middle; width: auto; height: auto; max-width: none; margin: 0 2px; image-rendering: pixelated; cursor: default; }
 /* Comics inside the story: pages stacked full width, numbered in the corner; click a page to zoom. */
 .comic { counter-reset: page; display: flex; flex-direction: column; gap: 10px; margin: 4px 0 14px; }
 .comic-page { margin: 0; position: relative; counter-increment: page; }
@@ -585,7 +583,7 @@ dialog.viewer::backdrop { background: rgb(10 10 10 / .78); }
         <p class="note">（不擅長文字，想到什麼打什麼請見諒）</p>
         <p class="note">時間線：打敗了大蛇化的老闆成功治療了鬥士們的靈魂壞死症之後，阿卡狄亞鬥技場不再使用魔物的靈魂進行鬥技賽事，慢慢轉型成單純對戰的重整階段。由於老闆不在了加上鬥技場轉型，阿卡狄亞需要更多新的改變與流量。</p>
         <div class="toggle-ctl"><button type="button" data-toggle-all="1">全部展開</button><button type="button" data-toggle-all="0">全部收起</button></div>
-        <details class="toggle" open>
+        <details class="toggle">
           <summary>一、酒吧裡的傳聞</summary>
           <p>《阿卡狄亞時刻》的特別節目公開了靈魂壞死症的真相、老闆的下場，以及那位前任全量級王者暴君的本名，阿爾科斯。</p>
           <p>在他終於試著踏出那步，每天以訓練為藉口接近暴君之後的幾天之後，剛好來酒吧想喝杯酒就從電視螢幕知道了這些事情。</p>
@@ -645,6 +643,13 @@ dialog.viewer::backdrop { background: rgb(10 10 10 / .78); }
           <p>「一言為定。」兩人緊緊握住對方的手，無視了旁觀的梅特莫。</p>
           <p>「靈感源源不絕！！！！真正的王者歸來，向眾人震撼宣示自己的心意！這場一定會大賣，直接讓阿卡狄亞衝上高峰！我這就去籌備宣傳還有台詞！」梅特莫高興的帽子都歪掉了，兩位冠軍異口同聲的阻止了他：「不行。」</p>
           <p>「真的不行？？為了阿卡狄亞可以的吧？」埃德加幫梅特莫把帽子戴好，笑著說「等我回來再說吧，我一定會回來的。」</p>
+        </details>
+        <details class="toggle" open="">
+          <summary>節慶、星芒節<img class="pixel" src="img/9f448485d1f82e4c34cfb11055e13f72_w48_h48-2.gif" alt="" width="48" height="48"></summary>
+          <div class="comic">
+            <figure class="comic-page"><img src="img/1.jpg" alt="完稿1" width="2508" height="3541" loading="lazy"></figure>
+            <figure class="comic-page"><img src="img/2.jpg" alt="完稿2" width="2508" height="3541" loading="lazy"></figure>
+          </div>
         </details>
         <div class="chibi"><img src="img/chibi.webp" alt="" width="450" height="450"></div>
       </div>
