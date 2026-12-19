@@ -44,6 +44,10 @@
       ]
     },
     {
+      "selector": ".comic > .comic-page",
+      "label": "漫畫頁"
+    },
+    {
       "selector": "figure",
       "label": "圖片框"
     },
@@ -216,6 +220,18 @@
       "label": "摺疊段落",
       "into": ".prose, .pane",
       "html": "<details class=\"toggle\">\n          <summary>新的段落標題</summary>\n          <p>內容</p>\n        </details>"
+    },
+    {
+      "label": "漫畫（多頁）",
+      "into": ".prose",
+      "html": "<details class=\"toggle\">\n          <summary>新的漫畫標題</summary>\n          <div class=\"comic\">\n{items}\n          </div>\n        </details>",
+      "item": "            <figure class=\"comic-page\"><img src=\"{src}\" alt=\"{alt}\" width=\"{w}\" height=\"{h}\" loading=\"lazy\"></figure>"
+    },
+    {
+      "label": "漫畫頁",
+      "into": ".comic",
+      "html": "{items}",
+      "item": "<figure class=\"comic-page\"><img src=\"{src}\" alt=\"{alt}\" width=\"{w}\" height=\"{h}\" loading=\"lazy\"></figure>"
     }
   ],
   "create": [
