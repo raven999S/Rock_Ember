@@ -579,7 +579,7 @@ async function insertBlock(ins) {
   const target = textBlock(first.querySelector('figcaption') || first) || first;
   select(target, pick(target));
   if (!ins.image && !ins.item && isTexty(target)) { beginEdit(target); setTimeout(() => { S.win.focus(); target.focus(); S.win.getSelection().selectAllChildren(target); }); }
-  toast(`已插入${ins.label}${ins.image || ins.item ? '，說明文字可以直接點來改' : ''}。`);
+  toast(`已插入${ins.label}${/<figcaption/.test(ins.item || ins.html) ? '，說明文字可以直接點來改' : ''}。`);
 }
 
 // Resolves to an array of the chosen image files (empty when cancelled).

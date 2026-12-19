@@ -156,6 +156,10 @@ details.toggle[open] > summary::before { transform: rotate(90deg); }
 details.toggle > summary:hover { background: var(--scr-2); }
 details.toggle > :not(summary) { margin-left: 22px; }
 details.toggle[open] > summary { margin-bottom: 10px; }
+/* Comics inside the story: pages stacked full width, numbered in the corner; click a page to zoom. */
+.comic { counter-reset: page; display: flex; flex-direction: column; gap: 10px; margin: 4px 0 14px; }
+.comic-page { margin: 0; position: relative; counter-increment: page; }
+.comic-page::after { content: "P." counter(page); position: absolute; right: 6px; bottom: 6px; padding: 0 6px; font-family: var(--font-num); font-size: 15px; color: var(--hi-text); background: rgb(23 23 23 / .7); pointer-events: none; }
 .toggle-ctl { display: flex; gap: 12px; margin: 4px 0 8px; }
 .toggle-ctl button { background: none; border: 0; padding: 0; cursor: pointer; color: var(--dim); font-family: var(--font-mono); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; }
 .toggle-ctl button:hover { color: var(--acc); }
