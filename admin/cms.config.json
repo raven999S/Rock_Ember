@@ -31,7 +31,9 @@
     ".icon svg",
     ".tipbox",
     ".lang",
-    ".toggle-ctl"
+    ".toggle-ctl",
+    "#pxscene",
+    "#pxscene-toggle"
   ],
   "repeat": [
     {

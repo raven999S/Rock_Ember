@@ -234,6 +234,12 @@ ul.plain li::before { content: "* "; color: var(--acc); font-family: var(--font-
 .run label { color: var(--dim); white-space: nowrap; }
 #cmd { flex: 1; min-width: 0; background: transparent; border: 0; color: var(--hi-text); font: inherit; caret-color: var(--acc); padding: 2px 0; }
 #cmd:focus { outline: none; }
+/* Pixel street in the bottom-right corner (art from the communicator): a 96×52 canvas shown at 3× (2× on phones). */
+.pxscene { position: fixed; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(46px + env(safe-area-inset-bottom, 0px)); z-index: 19; line-height: 0; }
+.pxscene canvas { display: block; width: 288px; height: 156px; image-rendering: pixelated; }
+.pxscene-x { position: absolute; top: 4px; right: 4px; width: 22px; height: 20px; padding: 0; border: 0; cursor: pointer; color: var(--chrome-ink); font-family: var(--font-num); font-size: 16px; line-height: 1; opacity: 0; transition: opacity .15s; }
+.pxscene:hover .pxscene-x, .pxscene-x:focus-visible { opacity: 1; }
+@media (max-width: 760px) { .pxscene canvas { width: 192px; height: 104px; } .pxscene-x { opacity: 1; } }
 .lang { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 4px 10px; font-family: var(--font-pixel); font-size: 13px; color: var(--chrome-ink); text-decoration: none; white-space: nowrap; }
 .lang:active { box-shadow: inset 1px 1px 0 var(--edge), inset -1px -1px 0 var(--hi); }
 .clock { font-family: var(--font-num); font-size: 18px; color: var(--chrome-ink); padding: 2px 10px; flex: 0 0 auto; box-shadow: inset 1px 1px 0 var(--lo), inset -1px -1px 0 var(--hi); }
@@ -701,8 +707,11 @@ dialog.viewer::backdrop { background: rgb(10 10 10 / .78); }
     <li><hr></li>
     <li><button id="open-all">모두 열기</button></li>
     <li><button id="close-all">모두 닫기</button></li>
+    <li><button id="pxscene-toggle">픽셀 장면 켜기／끄기</button></li>
   </ul>
 </div>
+
+<div class="pxscene" id="pxscene"><canvas width="96" height="52" role="img" aria-label="픽셀 장면: TrueVue 거리의 알코스와 에드가"></canvas><button class="pxscene-x raised" type="button" aria-label="픽셀 장면 숨기기">×</button></div>
 
 <footer class="taskbar raised">
   <button class="start raised" id="start" aria-expanded="false" aria-controls="menu">▣ 시작</button>
@@ -980,6 +989,98 @@ dialog.viewer::backdrop { background: rgb(10 10 10 / .78); }
     if (!b) return;
     b.closest('.win, body').querySelectorAll('details.toggle').forEach(d => { d.open = b.dataset.toggleAll === '1'; });
   });
+
+  // Pixel street (sprites and timing from the communicator): the TrueVue street loops through its four frames
+  // while Arkose and Edgar wander on their own; Edgar often walks over to Arkose, and they face each other when close.
+  (() => {
+    const box = document.getElementById('pxscene');
+    if (!box) return;
+    const ctx = box.querySelector('canvas').getContext('2d');
+    const W = 96, H = 52, FOOT = 4.6, STEP_MS = 160, SCENE_MS = 250, SW = 30, SH = 35;
+    const WALK = [0, 1], IDLE = 2, BLINK = [3, 4, 3];
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const load = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+    const people = [
+      { img: 'img/px/arcos.png', x: 16, dir: -1, nearChance: 0.2 },
+      { img: 'img/px/edgar.png', x: 50, dir: 1, nearChance: 0.5 }
+    ];
+    let scene = [], sceneI = 0, last = 0, acc = 0, sceneAcc = 0, running = false;
+    const KEY = 'px-scene-off';
+    const isOff = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
+
+    function arrive(p, other, now) {
+      p.walking = false;
+      p.until = now + rnd(3000, 9000);
+      if (Math.abs(other.x - p.x) < 24) p.dir = other.x > p.x ? 1 : -1;
+    }
+    function step(p, other, now) {
+      if (p.x !== p.target) {
+        p.walking = true;
+        p.dir = p.target > p.x ? 1 : -1;
+        p.x += p.dir;
+        p.foot ^= 1;
+        if (p.x === p.target) arrive(p, other, now);
+        return;
+      }
+      if (now < p.until) return;
+      const t = Math.random() < p.nearChance ? other.x + (other.x > p.x ? -18 : 18) : rnd(0, W - SW);
+      p.target = Math.max(0, Math.min(W - SW, Math.round(t)));
+      if (p.target === p.x) p.until = now + rnd(3000, 9000);
+    }
+    function blink(p, now) {
+      if (p.walking) { p.blinkF = -1; return; }
+      if (p.blinkF >= 0) { if (++p.blinkF >= BLINK.length) { p.blinkF = -1; p.blinkAt = now + rnd(2500, 6000); } }
+      else if (now >= p.blinkAt) p.blinkF = 0;
+    }
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      if (scene[sceneI]) ctx.drawImage(scene[sceneI], 0, 0);
+      const y = Math.round(H - FOOT - SH);
+      for (const p of people) {
+        if (!p.sheet) continue;
+        const f = p.walking ? WALK[p.foot] : p.blinkF >= 0 ? BLINK[p.blinkF] : IDLE;
+        ctx.save();
+        // the sprites face left; flip them to walk or look right
+        if (p.dir > 0) { ctx.translate(p.x + SW, y); ctx.scale(-1, 1); } else ctx.translate(p.x, y);
+        ctx.drawImage(p.sheet, f * SW, 0, SW, SH, 0, 0, SW, SH);
+        ctx.restore();
+      }
+    }
+    function frame(now) {
+      if (!running) return;
+      const dt = Math.min(now - (last || now), 1000);
+      last = now; acc += dt; sceneAcc += dt;
+      while (sceneAcc >= SCENE_MS) { sceneAcc -= SCENE_MS; sceneI = (sceneI + 1) % scene.length; }
+      while (acc >= STEP_MS) {
+        acc -= STEP_MS;
+        step(people[0], people[1], now); step(people[1], people[0], now);
+        people.forEach(p => blink(p, now));
+      }
+      draw();
+      requestAnimationFrame(frame);
+    }
+    function start() {
+      if (running || box.hidden || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) { draw(); return; }
+      running = true; last = 0;
+      requestAnimationFrame(frame);
+    }
+    const stop = () => { running = false; };
+    const setOff = off => {
+      try { off ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); } catch {}
+      box.hidden = off;
+      off ? stop() : start();
+    };
+    box.hidden = isOff();
+    Promise.all([1, 2, 3, 4].map(n => load(`img/px/truevue/${n}.png`)).concat(people.map(p => load(p.img)))).then(imgs => {
+      scene = imgs.slice(0, 4).filter(Boolean);
+      const now = performance.now();
+      people.forEach((p, i) => Object.assign(p, { sheet: imgs[4 + i], target: p.x, foot: 0, walking: false, blinkF: -1, until: now + rnd(800, 4000), blinkAt: now + rnd(2500, 6000) }));
+      if (scene.length) start();
+    });
+    document.addEventListener('visibilitychange', () => { document.hidden ? stop() : start(); });
+    box.querySelector('.pxscene-x').addEventListener('click', () => setOff(true));
+    document.getElementById('pxscene-toggle')?.addEventListener('click', () => { setOff(!box.hidden); closeMenu(); });
+  })();
 
   // Language switch: carry the window being read (the one across the middle of the screen) to the other page.
   document.getElementById('lang').addEventListener('click', e => {
